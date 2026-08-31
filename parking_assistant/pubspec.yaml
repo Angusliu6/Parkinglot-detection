@@ -1,0 +1,43 @@
+name: parking_assistant
+description: A smart parking assistant application.
+
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  http: ^1.2.1
+  provider: ^6.1.2
+  shared_preferences: ^2.2.3
+  geolocator: ^11.0.0
+  image_picker: ^1.0.7
+  sqflite: ^2.3.2
+  flutter_launcher_icons: ^0.13.1
+  syncfusion_flutter_charts: ^25.1.40
+  get_it: ^7.6.7
+  dio: ^5.4.3+1
+  url_launcher: ^6.2.6
+  # tflite_flutter is not compatible with web platform
+  # tflite_flutter: ^0.10.4
+
+flutter_launcher_icons:
+  android:
+    image_path: 'assets/icon/icon.png'
+  ios:
+    image_path: 'assets/icon/icon.png'
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/icon/

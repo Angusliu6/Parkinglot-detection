@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <script>
+        // 检查登录状态
+        if (localStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = 'login.html';
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能停车助手</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="styles.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#1e40af',
+                        'gray-light': '#f9fafb',
+                        'gray-dark': '#1f2937',
+                    },
+                    backdropBlur: {
+                        'apple': '20px',
+                    },
+                    transitionTimingFunction: {
+                        'apple': 'cubic-bezier(0.25, 0.1, 0.25, 1)',
+                    },
+                },
+            },
+            plugins: [
+                function({ addUtilities }) {
+                    const newUtilities = {
+                        '.backdrop-blur-apple': {
+                            'backdrop-filter': 'blur(20px)',
+                        },
+                        '.transition-apple': {
+                            'transition-timing-function': 'cubic-bezier(0.25, 0.1, 0.25, 1)',
+                        },
+                    };
+                    addUtilities(newUtilities);
+                },
+            ],
+        };
+    </script>
+    <style>
+        /* Liquid Glass Effect */
+        .liquid-glass {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            transition: all 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+        
+        .liquid-glass:hover {
+            background: rgba(255, 255, 255, 0.35);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.5);
+        }
+        
+        .liquid-glass-button {
+            background: rgba(59, 130, 246, 0.25);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(59, 130, 246, 0.18);
+            box-shadow: 0 4px 16px 0 rgba(59, 130, 246, 0.2);
+            transition: all 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+        
+        .liquid-glass-button:hover {
+            background: rgba(59, 130, 246, 0.35);
+            box-shadow: 0 4px 16px 0 rgba(59, 130, 246, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        /* 明暗主题样式 */
+        .theme-light {
+            background-color: #ffffff;
+            color: #000000;
+        }
+        
+        .theme-dark {
+            background-color: #000000;
+            color: #ffffff;
+        }
+        
+        /* 功能选择栏样式 */
+        .feature-nav {
+            position: fixed;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            z-index: 1000;
+        }
+        
+        .feature-nav-item {
+            margin-bottom: 15px;
+            opacity: 0.7;
+            transition: all 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+        
+        .feature-nav-item:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+        
+        .feature-nav-item.active {
+            opacity: 1;
+            transform: scale(1.15);
+        }
+        
+        /* 搜索栏样式 */
+        .search-bar {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            width: 80%;
+            max-width: 500px;
+        }
+    </style>
+</head>
+<body class="theme-light min-h-screen transition-colors duration-300">
+    <!-- 搜索栏 -->
+    <div class="search-bar liquid-glass rounded-full px-4 py-2 flex items-center">
+        <i class="fas fa-search mr-2 text-gray-500"></i>
+        <input type="text" id="search-input" class="flex-1 bg-transparent focus:outline-none" placeholder="搜索功能...">
+    </div>
+    
+    <!-- 功能选择栏 -->
+    <nav class="feature-nav">
+        <div class="feature-nav-item liquid-glass-button rounded-full w-12 h-12 flex items-center justify-center cursor-pointer" data-target="server-control">
+            <i class="fas fa-server"></i>
+        </div>
+        <div class="feature-nav-item liquid-glass-button rounded-full w-12 h-12 flex items-center justify-center cursor-pointer" data-target="command-input">
+            <i class="fas fa-terminal"></i>
+        </div>
+        <div class="feature-nav-item liquid-glass-button rounded-full w-12 h-12 flex items-center justify-center cursor-pointer" data-target="favorites">
+            <i class="fas fa-star"></i>
+        </div>
+        <div class="feature-nav-item liquid-glass-button rounded-full w-12 h-12 flex items-center justify-center cursor-pointer" data-target="workflow-result">
+            <i class="fas fa-robot"></i>
+        </div>
+        <div class="feature-nav-item liquid-glass-button rounded-full w-12 h-12 flex items-center justify-center cursor-pointer" data-target="system-status">
+            <i class="fas fa-info-circle"></i>
+        </div>
+    </nav>
+    
+    <!-- 主容器 -->
+    <div class="max-w-4xl mx-auto px-4 py-8 pt-20">
+        <!-- 头部 -->
+        <header class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold text-primary">
+                <i class="fas fa-car mr-2"></i>智能停车助手
+            </h1>
+            <button id="theme-toggle" class="liquid-glass-button p-3 rounded-full hover:bg-primary/20 transition-apple duration-300">
+                <!-- 图标将由JavaScript动态设置 -->
+            </button>
+        </header>
+
+        <!-- 服务器控制 -->
+        <section id="server-control" class="mb-8 p-6 rounded-2xl liquid-glass border border-gray-200 shadow-lg transition-apple duration-300">
+            <h2 class="text-xl font-semibold mb-4 flex items-center">
+                <i class="fas fa-server mr-2 text-secondary"></i>服务器控制
+            </h2>
+            <div class="flex items-center space-x-4">
+                <button id="run-server" class="px-6 py-3 liquid-glass-button text-white rounded-full hover:bg-green-600 transition-apple duration-300 flex items-center">
+                    <i class="fas fa-play mr-2"></i>启动服务器
+                </button>
+                <span id="server-status" class="text-gray-500">服务器未运行</span>
+            </div>
+        </section>
+
+        <!-- 命令输入区 -->
+        <section id="command-input" class="mb-8 p-6 rounded-2xl liquid-glass border border-gray-200 shadow-lg transition-apple duration-300">
+            <h2 class="text-xl font-semibold mb-4 flex items-center">
+                <i class="fas fa-terminal mr-2 text-secondary"></i>命令输入
+            </h2>
+            <div class="flex space-x-2 mb-4">
+                <textarea id="text-input" class="flex-1 p-3 border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-primary resize-none" rows="3" placeholder="输入您的命令..."></textarea>
+                <div class="flex flex-col space-y-2">
+                    <button id="send-text" class="p-3 liquid-glass-button text-white rounded-full hover:bg-secondary transition-apple duration-300 flex items-center justify-center">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                    <button id="voice-input" class="p-3 liquid-glass-button text-primary rounded-full hover:bg-primary/20 transition-apple duration-300 flex items-center justify-center">
+                        <i class="fas fa-microphone text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="output-container" class="mt-4 p-4 bg-gray-50 rounded-xl min-h-[100px]">
+                <p class="text-gray-500">等待命令输入...</p>
+            </div>
+            <div id="audio-container" class="mt-4 hidden">
+                <audio id="audio-player" controls class="w-full"></audio>
+            </div>
+        </section>
+
+        <!-- 收藏的停车位区域 -->
+        <section id="favorites" class="mb-8 p-6 rounded-2xl liquid-glass border border-gray-200 shadow-lg transition-apple duration-300">
+            <h2 class="text-xl font-semibold mb-4 flex items-center">
+                <i class="fas fa-star mr-2 text-yellow-500"></i>收藏的停车位区域
+            </h2>
+            <div class="flex space-x-2 mb-4">
+                <select id="favorite-region" class="flex-1 p-2 border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-primary">
+                    <option value="">选择一个区域</option>
+                </select>
+                <button id="favorite-btn" class="px-6 py-3 liquid-glass-button text-white rounded-full hover:bg-secondary transition-apple duration-300">
+                    收藏
+                </button>
+                <button id="query-favorites" class="px-6 py-3 liquid-glass-button text-white rounded-full hover:bg-secondary/80 transition-apple duration-300">
+                    一键查询
+                </button>
+            </div>
+            <div id="favorite-container" class="mt-4">
+                <p class="text-gray-500">暂无收藏的停车位区域</p>
+            </div>
+        </section>
+
+        <!-- 工作流结果展示 -->
+        <section id="workflow-result" class="mb-8 p-6 rounded-2xl liquid-glass border border-gray-200 shadow-lg transition-apple duration-300">
+            <h2 class="text-xl font-semibold mb-4 flex items-center">
+                <i class="fas fa-robot mr-2 text-secondary"></i>工作流结果
+            </h2>
+            <div id="workflow-result-content" class="p-4 bg-gray-50 rounded-xl min-h-[150px]">
+                <p class="text-gray-500">等待工作流执行结果...</p>
+            </div>
+        </section>
+
+        <!-- 系统状态 -->
+        <section id="system-status" class="p-6 rounded-2xl liquid-glass border border-gray-200 shadow-lg transition-apple duration-300">
+            <h2 class="text-xl font-semibold mb-4 flex items-center">
+                <i class="fas fa-info-circle mr-2 text-secondary"></i>系统状态
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 liquid-glass rounded-xl">
+                    <h3 class="font-medium mb-2">CPU使用率</h3>
+                    <p id="cpu-usage" class="text-2xl font-bold text-blue-600">--%</p>
+                </div>
+                <div class="p-4 liquid-glass rounded-xl">
+                    <h3 class="font-medium mb-2">内存使用</h3>
+                    <p id="memory-usage" class="text-2xl font-bold text-green-600">--MB</p>
+                </div>
+                <div class="p-4 liquid-glass rounded-xl">
+                    <h3 class="font-medium mb-2">网络状态</h3>
+                    <p id="network-status" class="text-2xl font-bold text-purple-600">--</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // 功能选择栏交互
+        document.addEventListener('DOMContentLoaded', function() {
+            const navItems = document.querySelectorAll('.feature-nav-item');
+            const sections = document.querySelectorAll('section');
+            
+            // 设置第一个功能为默认激活状态
+            if (navItems.length > 0) {
+                navItems[0].classList.add('active');
+            }
+            
+            // 为每个导航项添加点击事件
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // 移除所有激活状态
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    
+                    // 为当前点击的项添加激活状态
+                    this.classList.add('active');
+                    
+                    // 获取目标区域ID
+                    const targetId = this.getAttribute('data-target');
+                    
+                    // 滚动到目标区域
+                    const targetSection = document.getElementById(targetId);
+                    if (targetSection) {
+                        targetSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+            });
+            
+            // 搜索功能
+            const searchInput = document.getElementById('search-input');
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                
+                // 遍历所有功能区域
+                sections.forEach(section => {
+                    const sectionText = section.textContent.toLowerCase();
+                    const sectionTitle = section.querySelector('h2')?.textContent.toLowerCase() || '';
+                    
+                    // 如果搜索词匹配区域内容或标题，则高亮显示
+                    if (searchTerm === '' || sectionText.includes(searchTerm) || sectionTitle.includes(searchTerm)) {
+                        section.style.opacity = '1';
+                        section.style.transform = 'scale(1)';
+                    } else {
+                        section.style.opacity = '0.5';
+                        section.style.transform = 'scale(0.98)';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "web-user-123": {
+    "regions": [
+      {
+        "region_id": "公司北侧",
+        "name": "公司北侧",
+        "created_at": "5d3a27a7"
+      },
+      {
+        "region_id": "公司南侧",
+        "name": "公司南侧",
+        "created_at": "6673bd69"
+      },
+      {
+        "region_id": "公司西侧",
+        "name": "公司西侧",
+        "created_at": "e6f3dce0"
+      }
+    ]
+  }
+}

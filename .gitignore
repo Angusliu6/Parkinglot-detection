@@ -1,0 +1,42 @@
+# Python environments and caches
+.conda/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Datasets and generated outputs
+data/
+absolute/
+*.db
+*.sqlite*
+*.log
+
+# Flutter/Dart generated files
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+coverage/
+**/ephemeral/
+**/.symlinks/
+**/Pods/
+
+# Local secrets and deployment metadata
+.env
+.env.*
+!.env.example
+.vercel/
+
+# IDE and OS files
+.idea/
+.vscode/
+.trae/
+.DS_Store
+Thumbs.db
+
+# Nested repository metadata
+.git/
